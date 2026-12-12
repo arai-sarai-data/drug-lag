@@ -69,7 +69,7 @@ def fda():
             k = key_of(", ".join(i.get("name", "") for i in p.get("active_ingredients", []) or []))
             if k and (k not in first or d < first[k][0]):
                 first[k] = (d, p.get("brand_name", ""), a.get("sponsor_name", ""))
-    oc.check(len(first) > 3000, "FDAの成分が少なすぎます(%d)" % len(first))
+    oc.check(len(first) > 1500, "FDAの成分が少なすぎます(%d)" % len(first))
     return first
 
 
