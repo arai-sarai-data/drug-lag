@@ -45,7 +45,8 @@ def parse_date(s):
         except ValueError:
             pass
     try:
-        return pd.to_datetime(s).date()
+        d = pd.to_datetime(s, errors="coerce")
+        return None if pd.isna(d) else d.date()
     except Exception:
         return None
 
