@@ -114,30 +114,32 @@ def pmda():
     oc.check(pdfs, "PMDAの承認品目一覧（PDF）が見つかりません")
     first = {}
     rows = 0
-    with pdfplumber.open(io.BytesIO(oc.get(pdfs[0], cache="pmda_" + pdfs[0].rsplit("/", 1)[-1]))) as pdf:
-        hdr = None
+    for url in pdfs[:30]:
+      try:
+        pdf = pdfplumber.open(io.BytesIO(oc.get(url, cache="pmda_" + url.rsplit("/", 1)[-1])))
+      except Exception as e:  # noqa
+        oc.log("skip pdf", url, e)
+        continue
+      with pdf:
         for pg in pdf.pages:
             for t in pg.extract_tables():
                 for r in t:
                     c = [re.sub(r"\s+", " ", str(x or "")).strip() for x in r]
-                    low = [x.lower() for x in c]
-                    if any("active ingredient" in x for x in low) or any("approval" in x and "date" in x for x in low):
-                        hdr = {"date": next((i for i, x in enumerate(low) if "date" in x), None),
-                               "ing": next((i for i, x in enumerate(low) if "active ingredient" in x or "non-proprietary" in x or "generic name" in x), None),
-                               "brand": next((i for i, x in enumerate(low) if "brand" in x or "product name" in x), None)}
+                    if len(c) < 6 or re.search(r"ingredient|Approval Date|Date of Approval", " ".join(c), re.I):
                         continue
-                    if not hdr or hdr["ing"] is None or hdr["ing"] >= len(c):
-                        continue
-                    d = parse_date(c[hdr["date"]]) if hdr["date"] is not None and hdr["date"] < len(c) else None
-                    if not d:
-                        m = re.search(r"([A-Z][a-z]{2}\.? \d{1,2}, \d{4})", " ".join(c))
-                        d = parse_date(m.group(1)) if m else None
-                    k = key_of(c[hdr["ing"]])
-                    if d and k:
+                    # 表の形：…, 販売名（会社）, 承認/一部変更, 有効成分, 備考  → 有効成分は後ろから2番目
+                    m = re.search(r"([A-Z][a-z]{2,4}\.? \d{1,2}, \d{4})", " ".join(c[:3]))
+                    d = parse_date(m.group(1)) if m else None
+                    k = key_of(c[-2])
+                    if d and k and len(k) < 80:
                         rows += 1
                         if k not in first or d < first[k][0]:
-                            first[k] = (d, c[hdr["brand"]] if hdr["brand"] is not None and hdr["brand"] < len(c) else "", "")
+                            first[k] = (d, c[-4] if len(c) >= 4 else "", "")
     oc.log("pmda rows", rows, "ingredients", len(first))
+    # 抜けの確認：よく知られた承認年と合っているか（合わなければ公開しない）
+    known = {"nivolumab": 2014, "panitumumab": 2010, "pembrolizumab": 2016, "osimertinib": 2016, "sofosbuvir": 2015}
+    bad = {k: (first[k][0].year if k in first else None) for k, y in known.items() if not (k in first and first[k][0].year == y)}
+    oc.check(len(bad) <= 1, "PMDAの一覧の読み取りに抜けがあります（承認年が合わない成分: %s）" % bad)
     oc.check(len(first) > 500, "PMDAの成分が少なすぎます(%d)" % len(first))
     return first
 
