@@ -1,0 +1,32 @@
+{
+ "repo": "arai-sarai-data/drug-lag",
+ "title": "ドラッグラグ年表",
+ "title_en": "Drug Lag Timeline",
+ "short": "ドラッグラグ年表",
+ "short_en": "Drug Lag Timeline",
+ "tagline": "海外で使える新薬が、日本で使えるようになるまで何年かかったか。米国・欧州・日本の承認日を薬ごとに並べました。",
+ "tagline_en": "How many years after the US and EU did Japan approve the same new drug? Approval dates side by side, drug by drug.",
+ "color": "#5f3dc4",
+ "hashtags": [
+  "ドラッグラグ",
+  "新薬"
+ ],
+ "langs": [
+  "ja",
+  "en"
+ ],
+ "search": {
+  "placeholder": "成分名で検索（英語）",
+  "placeholder_en": "Search"
+ },
+ "about": {
+  "what": "米国FDA（Drugs@FDA）、欧州EMA（EPAR一覧）、日本PMDA（新医薬品の承認品目一覧）の承認日を、有効成分名でつなぎます。",
+  "method": "ラグ＝日本の承認日 −（米国・欧州のうち早いほうの承認日）。有効成分名（英語の一般名）を小文字化・塩の表記を除いて照合しています。",
+  "notes": [
+   "承認された効能（適応）が国によって違う場合があります。最初の承認日どうしの比較です。",
+   "日本で未承認の薬は『未承認』として別に数えています（開発中の場合を含みます）。",
+   "成分名の照合には漏れが残る可能性があります。"
+  ]
+ },
+ "contact": "arai-sarai-data@proton.me"
+}
