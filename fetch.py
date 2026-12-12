@@ -201,6 +201,8 @@ def run():
           "columns": [{"key": "year", "label": "米欧で最初の承認", "label_en": "First approval"}, {"key": "share", "label": "日本でも承認済みの割合", "label_en": "Also approved in Japan", "type": "num", "fmt": "pct", "bar": True},
                       {"key": "median", "label": "遅れの中央値（年）", "label_en": "Median lag (years)", "type": "num", "fmt": "1"}, {"key": "n", "label": "成分数", "label_en": "Ingredients", "type": "num"}]}]
     meta = {"data_period": "米欧の最初の承認 2005年〜",
+            "headline": "米国か欧州で承認された新薬が日本で承認されるまで、中央値で%.1f年。日本ではまだ新薬として承認されていない成分が%d。" % (statistics.median(r["lag"] for r in lag), len(missing)),
+            "headline_en": "Median delay for Japan to approve a new drug already approved in the US/EU: %.1f years. %d not approved in Japan." % (statistics.median(r["lag"] for r in lag), len(missing)),
             "stats": [{"label": "遅れの中央値", "label_en": "Median lag", "value": statistics.median(r["lag"] for r in lag), "fmt": "1", "unit": "年"},
                       {"label": "日本で未承認の成分", "label_en": "Not approved in Japan", "value": len(missing), "unit": "成分"},
                       {"label": "照合した成分", "label_en": "Ingredients", "value": len(lag) + len(missing) + len(jpfirst), "unit": "成分"}],
