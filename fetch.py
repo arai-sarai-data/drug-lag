@@ -39,7 +39,7 @@ def key_of(name):
 
 def parse_date(s):
     s = str(s).strip()
-    for f in ("%Y%m%d", "%Y-%m-%d", "%d/%m/%Y", "%b. %d, %Y", "%b %d, %Y", "%B %d, %Y", "%Y/%m/%d", "%d %B %Y", "%d %b %Y"):
+    for f in ("%d-%b-%y", "%Y%m%d", "%Y-%m-%d", "%d/%m/%Y", "%b. %d, %Y", "%b %d, %Y", "%B %d, %Y", "%Y/%m/%d", "%d %B %Y", "%d %b %Y"):
         try:
             return dt.datetime.strptime(s.replace("Sept.", "Sep."), f).date()
         except ValueError:
@@ -125,10 +125,11 @@ def pmda():
             for t in pg.extract_tables():
                 for r in t:
                     c = [re.sub(r"\s+", " ", str(x or "")).strip() for x in r]
-                    if len(c) < 6 or re.search(r"ingredient|Approval Date|Date of Approval", " ".join(c), re.I):
+                    # 見出し行だけを飛ばす（備考欄の「new active ingredient」は見出しではない）
+                    if len(c) < 6 or re.search(r"ingredient", c[-2], re.I) or re.search(r"date", " ".join(c[:2]), re.I):
                         continue
                     # 表の形：…, 販売名（会社）, 承認/一部変更, 有効成分, 備考  → 有効成分は後ろから2番目
-                    m = re.search(r"([A-Z][a-z]{2,4}\.? \d{1,2}, \d{4})", " ".join(c[:3]))
+                    m = re.search(r"([A-Z][a-z]{2,4}\.? \d{1,2}, \d{4}|\d{1,2}-[A-Z][a-z]{2}-\d{2})", " ".join(c[:3]))
                     d = parse_date(m.group(1)) if m else None
                     k = key_of(c[-2])
                     if d and k and len(k) < 80:
